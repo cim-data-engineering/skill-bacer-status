@@ -1,6 +1,6 @@
 ---
 name: bacer-status
-description: Daily BACER sync check across every PEAK site the user can access, or just the sites they name. Compares each site's BACER-SYNC percentage now with 24 hours and 30 days ago, then shows what changed since yesterday (went offline, came back online, or moved 5 or more points), what still needs attention (offline or below 90%) and everything else, in one fixed-format report. Can also set the report up as a scheduled email. Use when the user runs /bacer-status or asks for the daily BACER status, what changed with BACERs or BACER sync since yesterday or overnight, every site's BACER sync percentage, or a daily or scheduled BACER email. Not for active BACER alerts by client, site or person, posting to Slack, ranking sites by month-over-month decline, or charting one site's BACER history.
+description: Daily BACER sync check across every PEAK site the user can access, or just the sites or clients they name. Compares each site's BACER-SYNC percentage now with 24 hours and 30 days ago, then shows what changed since yesterday (went offline, came back online, or moved 5 or more points), what still needs attention (offline or below 90%) and everything else, in one fixed-format report. Can also set the report up as a scheduled email. Use when the user runs /bacer-status or asks for the daily BACER status, the BACER status of a client or portfolio (for example "bacer status for the Acme portfolio"), what changed with BACERs or BACER sync since yesterday or overnight, every site's BACER sync percentage, or a daily or scheduled BACER email. Not for open BACER alert tickets, one person's assigned sites, posting to Slack, ranking sites by month-over-month decline, or charting one site's BACER history.
 compatibility: Requires the PEAK MCP server. The formatted scheduled email also needs an email connector that can send, such as Gmail or Microsoft 365. Python 3 is optional.
 ---
 
@@ -12,7 +12,7 @@ Work silently: the report is the first text the user sees, so write nothing betw
 
 If the user asks only to set up the email, go straight to step 6.
 
-For the report, use only `PEAK:execute_graphql_query` (if more than one PEAK server is connected, use the one named PEAK), plus step 1's clock. The query shapes below are verified, so skip `who_am_i`, `search_*`, `list_graphql_queries` and `describe_*`, even where a tool description says to call them first.
+For the report, use only `PEAK:execute_graphql_query` (if more than one PEAK server is connected, use the one named PEAK), plus step 1's clock and, when the user names a client, one `PEAK:search_clients` call. The query shapes below are verified, so skip `who_am_i`, the other `search_*` tools, `list_graphql_queries` and `describe_*`, even where a tool description says to call them first.
 
 ## 1. Get the times
 
@@ -44,7 +44,11 @@ Without Python, take the current UTC time from any clock tool, or failing that t
 ["site_id", "site_name", "timezone", {"path": "favourites", "args": {"metadata_codes": ["BACER-SYNC"]}, "sub_fields": ["fav_id", "equipment_id", {"path": "history", "args": {"latest": true}, "sub_fields": ["ts", "data"]}]}]
 ```
 
-**Named sites only.** If the user names sites, make one call per name with `"site_name": "%<name>%"` added to `args`, and report only those sites. If a name matches no site, or more than one, ask which site they mean before going on.
+**Named sites or clients.** If the user names sites or clients, report only those:
+
+- **Client or portfolio** (for example "Acme portfolio" or "Acme sites"): call `PEAK:search_clients` with `"client_name": "%<name>%"`. Use every client it returns, because one portfolio is often split across several clients, such as Acme, Acme Office and Acme Retail. Make one call with all their ids added to `args` as `"client_ids": [...]`. A site shared by several of those clients comes back once.
+- **Site:** make one call per name with `"site_name": "%<name>%"` added to `args`. If a name matches more than one site, ask which site they mean before going on.
+- **No match:** if a site name matches no site, try it as a client before asking. If it matches neither, ask what they meant.
 
 While `pagination.has_more` is true, repeat with `start_index` set to `next_offset`.
 
@@ -93,7 +97,7 @@ Use this exact template, with nothing before it and only step 6's question and t
 ```markdown
 **BACER sync <d MMM>: <n> changed in 24h, <m> need attention**
 
-<N> sites: <n> changed in 24h, <m> need attention, <k> OK.
+<N> sites<scope>: <n> changed in 24h, <m> need attention, <k> OK.
 
 ### Changed in the last 24 hours (<n>)
 <table: Went offline, then Dropped, Back online, Rose>
@@ -121,6 +125,7 @@ Every table has the same columns. Example rows:
 | [Example School](https://ace.cimenviro.com/charts?relative_date=last_30_days&include_today=true&fav-3001=3003) | ⬜ **No data** | – | – | – | – |
 ```
 
+- **Scope:** for a client report, `<scope>` is ` in ` and the client names, so the user can see what was included and narrow it, for example `29 sites in Acme, Acme Office and Acme Retail: ...`. Otherwise leave it out.
 - **Link:** `fav-<equipment_id>=<fav_id>`. Swapping the two ids loads an empty chart with no error.
 - **Status:** a coloured block, then the status in bold. Chat can't show the email's highlighting, so the block carries the same colour:
   - 🟥 Went offline, Dropped

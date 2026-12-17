@@ -19,9 +19,10 @@ Sample readings for PEAK's demo sites.
 ```
 /bacer-status
 /bacer-status <site name>
+/bacer-status <client name>
 ```
 
-Without a site name, the report covers every site you can access in PEAK. Site names link to the BACER's chart in PEAK.
+Without a name, the report covers every site you can access in PEAK. A client name covers the sites of every client that matches it, and the report names those clients. Site names link to the BACER's chart in PEAK.
 
 | Status | Meaning |
 | --- | --- |
@@ -39,4 +40,5 @@ In Claude, the skill can also send the report on a schedule, by email or as a Cl
 
 ## Releases
 
+- **17 Dec 2026**: Client names: `/bacer-status <client name>` reports all of a client's sites in the same layout
 - **17 Dec 2026**: First release. BACER sync report in chat, with an optional scheduled email or notification in Claude

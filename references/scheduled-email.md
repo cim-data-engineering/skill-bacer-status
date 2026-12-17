@@ -45,7 +45,7 @@ Change a line only when it applies:
 - **Outlook with no send tool, whether or not it is connected yet:** put `**You:** Ask your Microsoft 365 admin to turn on sending for Claude.` first.
 - **Notification to yourself:** drop the first two lines, start with `**You:** Reply "go".`, and write "notification" instead of "email".
 
-Don't ask which sites to cover. If the report was for named sites, or the user asks for fewer, name them in the last line and add their `site_ids` to the step 2 `args` in the task prompt.
+Don't ask which sites to cover. If the report was for named sites or clients, or the user asks for fewer, name them in the last line and in the opening's Covers line. Add their ids to the step 2 `args` in the task prompt: `site_ids` for sites, or `client_ids` for clients, so a portfolio's new sites are included.
 
 Create nothing and send nothing until the user replies "done" or similar.
 
@@ -89,13 +89,14 @@ Settings: attach only the PEAK connector and, for the full email, the email conn
 ## Task prompt: opening
 
 ```text
-Check every PEAK site's BACER sync and send the result. This is a scheduled run and nobody is watching, so never ask a question.
+Check the BACER sync of the PEAK sites under Covers and send the result. This is a scheduled run and nobody is watching, so never ask a question.
 
 {{USER'S NAME}} set up this task to send this report.
 Delivery: {{FULL EMAIL or NOTIFICATION}}
 To: {{RECIPIENTS}}
 Email connector: {{CONNECTOR NAME, or none}}
 Time zone for the date and time in the report: {{IANA TIME ZONE}}
+Covers: {{EVERY SITE, or the named sites or clients}}
 
 Follow steps 1 to 4 to get and classify the data, then deliver it as described under "Email" or "Notification". Step 5 is the report format that "Notification" uses. Use only PEAK's execute_graphql_query, the clock command in step 1, and the delivery tool. If a step says to stop and reply, send the failure message instead.
 ```
@@ -117,7 +118,7 @@ n = Went offline + Dropped + Back online + Rose. m = Offline + Low sync. k = OK.
 
 ```html
 <div style="font-family:Arial,sans-serif;font-size:14px">
-<p><b>BACER sync</b><br>{ddd d MMM yyyy, HH:mm zone}<br>{N} sites: {n} changed in 24h, {m} need attention, {k} OK</p>
+<p><b>BACER sync</b><br>{ddd d MMM yyyy, HH:mm zone}<br>{N} sites{scope}: {n} changed in 24h, {m} need attention, {k} OK</p>
 <p><b>Changed in the last 24 hours ({n})</b></p>
 {table}
 <p><b>Still needs attention ({m})</b></p>
@@ -143,6 +144,8 @@ n = Went offline + Dropped + Back online + Rose. m = Offline + Low sync. k = OK.
 </ul>
 </div>
 ```
+
+`{scope}` is as in step 5: ` in ` and the client names from the Covers line for clients, otherwise nothing.
 
 **Tables.** Same order as step 4: Went offline, Dropped, Back online, Rose in the first; Offline, Low sync in the second. If a section has more than 50 rows, list the first 50 and add `<p>And {x} more.</p>`, because Gmail cuts off long emails.
 
