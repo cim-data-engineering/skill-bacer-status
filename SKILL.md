@@ -150,7 +150,7 @@ Before sending, check that N = n + m + k + s + d, that N equals the number of ro
 After the report, end with this question and table, word for word:
 
 ```markdown
-Would you like this as a scheduled email? If so, tell me who should get it and when, for example weekdays at 7am Chicago time.
+Would you like this as a scheduled email? If so, tell me who should get it and when.
 
 | Send it with | Your next step |
 | --- | --- |

@@ -36,7 +36,7 @@ Check the connectors silently, then reply with only this message. Leave out back
 > - **You:** Reply "done".
 > - **Claude:** Sends one test email, only to you.
 > - **You:** Check it, then reply "looks good".
-> - **Claude:** Turns on the schedule: {every Thursday at 10am Sydney time}, to {just you}, covering every site your PEAK login can see.
+> - **Claude:** Turns on the schedule: {every Thursday at 10am <their city> time}, to {just you}, covering every site your PEAK login can see.
 
 Change a line only when it applies:
 
@@ -63,7 +63,7 @@ Leave out step 6 of SKILL.md. It is for chat.
 
 Create the task with whichever scheduling tool this app has. In Claude Code, that is `RemoteTrigger`, and the `schedule` skill explains its format. If there is none, give the user the finished prompt to paste at https://claude.ai/code/routines.
 
-Settings: attach only the PEAK connector and, for the full email, the email connector. No repository. For the notification, turn on the task's push notification: in `RemoteTrigger`, `"notifications": {"channel": {"push": true}}`. Set the schedule in the user's time zone, for example `CRON_TZ=America/Chicago 0 7 * * 1-5`.
+Settings: attach only the PEAK connector and, for the full email, the email connector. No repository. For the notification, turn on the task's push notification: in `RemoteTrigger`, `"notifications": {"channel": {"push": true}}`. Set the schedule in the user's own time zone, not the sites' or UTC: `CRON_TZ=<their IANA time zone> 0 7 * * 1-5` is weekdays at 7am their time. If you can't tell their time zone, ask before creating the task.
 
 1. **Test.** Create a one-off version that goes only to the user. A run is marked successful even when the email was not sent, so check the run log for the send. Then reply with only:
 
